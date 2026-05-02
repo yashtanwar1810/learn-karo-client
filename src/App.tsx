@@ -22,13 +22,12 @@ export default function App() {
       ) : (
         <Dashboard onLogout={async () => {
           await logout()
-          .then((res) => {
-            console.log(res.data)
-            console.log("Logged out successfully");
-          })
-          .catch((err) => {
-            console.error("Logout failed:", err);
-          });
+            .then(() => {
+              console.log("Logged out successfully");
+            })
+            .catch((err) => {
+              console.error("Logout failed:", err);
+            });
           setCurrentPage('login')
         }} />
       )}

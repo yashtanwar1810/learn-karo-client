@@ -7,7 +7,7 @@ export const signin = async (data: { email: string, password: string }) => {
   return res.data;
 };
 
-export const signup = async (data: { email: string, password: string }) => {
+export const signup = async (data: { name: string, email: string, password: string }) => {
   const res = await API.post("/auth/signup", data);
   setAccessToken(res.data.accessToken);
   return res.data;
