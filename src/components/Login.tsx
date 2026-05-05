@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 
-import { signin } from "../api/auth.ts"
+import { signin } from '../api/auth.ts';
+import { useAuth } from '../context/AuthContext';
 
 interface LoginProps {
   onSwitchToSignUp: () => void;
@@ -14,18 +15,24 @@ export function Login({ onSwitchToSignUp, onLoginSuccess }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate API call
-    await signin({email, password})
-    .then(res => {
-        console.log(res)
-    })
+    setError(null);
 
-    setIsLoading(false);
-    onLoginSuccess();
+    try {
+      const data = await signin({ email, password });
+      login(data);
+      onLoginSuccess();
+    } catch (err) {
+      console.error(err);
+      setError('Invalid credentials. Please check your email and password.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -146,7 +153,7 @@ export function Login({ onSwitchToSignUp, onLoginSuccess }: LoginProps) {
             </motion.div>
 
             {/* Forgot Password */}
-            <motion.div
+            {/* <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7 }}
@@ -158,7 +165,17 @@ export function Login({ onSwitchToSignUp, onLoginSuccess }: LoginProps) {
               >
                 Forgot password?
               </a>
-            </motion.div>
+            </motion.div> */}
+            {error && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8 }}
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {error}
+              </motion.div>
+            )}
 
             {/* Submit Button */}
             <motion.button

@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Upload } from 'lucide-react';
+import { Input } from './ui/input';
 
 interface UploadDocumentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpload: (title: string, file: File) => void;
+  onUpload: (title: string, file: File) => Promise<void>;
 }
 
 export function UploadDocumentModal({ isOpen, onClose, onUpload }: UploadDocumentModalProps) {
@@ -52,10 +53,26 @@ export function UploadDocumentModal({ isOpen, onClose, onUpload }: UploadDocumen
     }
   };
 
-  const handleUpload = () => {
-    if (documentTitle && selectedFile) {
-      onUpload(documentTitle, selectedFile);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleUpload = async () => {
+    if (!documentTitle || !selectedFile) {
+      setUploadError('Please provide a title and a PDF file.');
+      return;
+    }
+
+    setUploadError(null);
+    setIsSubmitting(true);
+
+    try {
+      await onUpload(documentTitle, selectedFile);
       handleClose();
+    } catch (err) {
+      console.error(err);
+      setUploadError('Failed to upload document. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -63,6 +80,8 @@ export function UploadDocumentModal({ isOpen, onClose, onUpload }: UploadDocumen
     setDocumentTitle('');
     setSelectedFile(null);
     setIsDragging(false);
+    setUploadError(null);
+    setIsSubmitting(false);
     onClose();
   };
 
@@ -116,12 +135,12 @@ export function UploadDocumentModal({ isOpen, onClose, onUpload }: UploadDocumen
                   <label className="block text-xs text-gray-500 mb-2 uppercase tracking-wide">
                     Document Title
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={documentTitle}
                     onChange={(e) => setDocumentTitle(e.target.value)}
                     placeholder="e.g. React JS Concept Guide"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all placeholder:text-gray-400"
+                    className="w-full"
                   />
                 </div>
 
@@ -180,24 +199,34 @@ export function UploadDocumentModal({ isOpen, onClose, onUpload }: UploadDocumen
                 </div>
               </div>
 
+              {/* Error Message */}
+              {uploadError && (
+                <div className="px-8 pb-4">
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    {uploadError}
+                  </div>
+                </div>
+              )}
+
               {/* Footer */}
               <div className="px-8 pb-8 flex gap-3">
                 <button
                   onClick={handleClose}
-                  className="flex-1 px-6 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-all"
+                  disabled={isSubmitting}
+                  className="flex-1 px-6 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleUpload}
-                  disabled={!documentTitle || !selectedFile}
+                  disabled={!documentTitle || !selectedFile || isSubmitting}
                   className={`flex-1 px-6 py-3 rounded-xl transition-all ${
-                    documentTitle && selectedFile
+                    documentTitle && selectedFile && !isSubmitting
                       ? 'bg-linear-to-r from-emerald-400 to-teal-500 text-white shadow-lg hover:shadow-xl'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  Upload
+                  {isSubmitting ? 'Uploading...' : 'Upload'}
                 </button>
               </div>
             </motion.div>

@@ -4,12 +4,13 @@ import { ArrowLeft, ExternalLink, MessageSquare, Send, Sparkles, BookOpen, Light
 
 interface DocumentViewerProps {
   document: {
-    id: number;
+    id: string;
     title: string;
     size: string;
     flashcards: number;
     quizzes: number;
     uploadedTime: string;
+    fileUrl?: string;
   };
   onBack: () => void;
 }
@@ -89,67 +90,59 @@ export function DocumentViewer({ document, onBack }: DocumentViewerProps) {
               </a>
             </div>
 
-            {/* PDF Viewer Mock */}
             <div className="bg-gray-800 rounded-b-2xl border border-t-0 border-gray-200 overflow-hidden">
-              {/* PDF Toolbar */}
-              <div className="bg-gray-700 px-4 py-2 flex items-center justify-between text-white text-sm">
-                <div className="flex items-center gap-4">
-                  <button className="hover:bg-gray-600 p-1.5 rounded">
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                  </button>
-                  <span className="text-gray-300 text-xs truncate max-w-xs">
+              <div className="bg-gray-700 px-4 py-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-white text-sm">
+                <div className="flex items-center gap-4 truncate">
+                  <div className="rounded-xl bg-gray-800 px-3 py-1 text-xs uppercase tracking-[0.2em] text-gray-300">
+                    PDF
+                  </div>
+                  <span className="text-gray-300 text-xs truncate max-w-[18rem]">
                     {document.title}.pdf
                   </span>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <button className="hover:bg-gray-600 px-2 py-1 rounded">−</button>
-                    <span>1 / 13</span>
-                    <button className="hover:bg-gray-600 px-2 py-1 rounded">+</button>
-                  </div>
-                  <select className="bg-gray-600 px-2 py-1 rounded text-xs">
-                    <option>100%</option>
-                    <option>125%</option>
-                    <option>150%</option>
-                  </select>
-                  <div className="flex gap-2">
-                    <button className="hover:bg-gray-600 p-1.5 rounded">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
-                    </button>
-                    <button className="hover:bg-gray-600 p-1.5 rounded">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                      </svg>
-                    </button>
-                  </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={document.fileUrl ?? '#'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-xl bg-emerald-500 px-3 py-1 text-xs text-white hover:bg-emerald-400 transition-colors"
+                  >
+                    Open in new tab
+                  </a>
                 </div>
               </div>
 
-              {/* PDF Content */}
-              <div className="bg-gray-600 p-8 min-h-[600px] flex items-center justify-center">
-                <div className="bg-white w-full max-w-3xl shadow-2xl p-12 rounded">
-                  <h1 className="text-4xl mb-8">React JS: A Comprehensive Guide</h1>
-                  
-                  <h2 className="text-2xl mb-4">Introduction to React JS</h2>
-                  
-                  <p className="text-gray-700 mb-4 leading-relaxed">
-                    React JS is a powerful, open-source JavaScript library developed and maintained by Facebook
-                    (now Meta) for building user interfaces, particularly single-page applications where you need a
-                    fast, interactive user experience. Since its initial release in 2013, React has revolutionized the
-                    way developers think about building web applications, introducing concepts that have become
-                    fundamental to modern web development.
-                  </p>
-                  
-                  <p className="text-gray-700 leading-relaxed">
-                    React was created by Jordan Walke, a software engineer at Facebook, who was inspired by XHP,
-                    an HTML component framework for PHP. The library was first deployed on Facebook's newsfeed
-                    in 2011 and later on Instagram in 2012. Facebook open-sourced React at JSConf US in May
-                  </p>
-                </div>
+              <div className="bg-gray-600 min-h-[600px]">
+                {document.fileUrl ? (
+                  <object
+                    data={document.fileUrl}
+                    type="application/pdf"
+                    className="h-[75vh] w-full"
+                    aria-label="PDF document viewer"
+                  >
+                    <div className="flex h-[75vh] items-center justify-center bg-white text-center p-8">
+                      <div>
+                        <p className="text-lg font-semibold text-gray-900 mb-2">Unable to load the PDF preview.</p>
+                        <p className="text-sm text-gray-500">You can download it instead.</p>
+                        <a
+                          href={document.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-4 inline-flex rounded-full bg-emerald-500 px-4 py-2 text-white hover:bg-emerald-600 transition-colors"
+                        >
+                          Download PDF
+                        </a>
+                      </div>
+                    </div>
+                  </object>
+                ) : (
+                  <div className="flex h-[75vh] items-center justify-center bg-white text-center p-8">
+                    <div>
+                      <p className="text-lg font-semibold text-gray-900 mb-2">No PDF available for this document.</p>
+                      <p className="text-sm text-gray-500">Try uploading a PDF or select another document.</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>

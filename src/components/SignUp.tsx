@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 
-import { signup } from "../api/auth.ts";
+import { signup } from '../api/auth.ts';
+import { useAuth } from '../context/AuthContext';
 
 interface SignUpProps {
   onSwitchToLogin: () => void;
@@ -15,18 +16,24 @@ export function SignUp({ onSwitchToLogin, onSignUpSuccess }: SignUpProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate API call
-    await signup({ name: username, email: email, password: password })
-      .then(res => {
-        console.log(res.data)
-      })
+    setError(null);
 
-    setIsLoading(false);
-    onSignUpSuccess();
+    try {
+      const data = await signup({ name: username, email, password });
+      login(data);
+      onSignUpSuccess();
+    } catch (err) {
+      console.error(err);
+      setError('Unable to create account. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -195,6 +202,16 @@ export function SignUp({ onSwitchToLogin, onSignUpSuccess }: SignUpProps) {
               )}
             </motion.button>
           </form>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.9 }}
+              className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {error}
+            </motion.div>
+          )}
 
           {/* Sign In Link */}
           <motion.div

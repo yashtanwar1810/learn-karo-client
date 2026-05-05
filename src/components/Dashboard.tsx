@@ -20,6 +20,7 @@ import {
 import { motion } from 'motion/react';
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { Documents } from './Documents';
+import { useAuth } from '../context/AuthContext';
 
 interface DashboardProps {
   onLogout: () => void;
@@ -37,6 +38,7 @@ interface Activity {
 
 export function Dashboard({ onLogout }: DashboardProps) {
   const [activeMenu, setActiveMenu] = useState<MenuItem>('dashboard');
+  const { user } = useAuth();
 
   const activities: Activity[] = [
     {
@@ -211,11 +213,11 @@ export function Dashboard({ onLogout }: DashboardProps) {
             {/* User Profile */}
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <div className="text-gray-900">Alex</div>
-                <div className="text-xs text-gray-500">clev@timetoprogramm.com</div>
+                <div className="text-gray-900">{user?.name ?? 'User'}</div>
+                <div className="text-xs text-gray-500">{user?.email ?? 'you@example.com'}</div>
               </div>
               <div className="w-10 h-10 bg-linear-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center shadow-lg">
-                <span className="text-white">A</span>
+                <span className="text-white">{user?.name?.[0] ?? 'U'}</span>
               </div>
             </div>
           </div>
@@ -241,7 +243,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-3">
                     <Sparkles className="w-6 h-6 text-white" />
-                    <span className="text-white/90">Welcome back, Alex!</span>
+                    <span className="text-white/90">Welcome back, {user?.name ?? 'Learner'}!</span>
                   </div>
                   <h1 className="text-white mb-2">Continue Your Learning Journey</h1>
                   <p className="text-white/90 mb-6 max-w-xl">
